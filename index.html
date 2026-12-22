@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>前世記憶回溯錄｜《前世的你，欠了誰一段感情？》</title>
+  <meta name="description" content="透過五幕日式像素戰棋 RPG 選擇，喚醒屬於你的前世情感故事，看見今生反覆出現的關係模式。" />
+  <meta property="og:title" content="前世的你，欠了誰一段感情？｜潛意識回溯 RPG" />
+  <meta property="og:description" content="走進燭火微亮的記憶基地，透過五個直覺選擇，解鎖你的前世稱號與今生關係課題。" />
+  <meta property="og:image" content="assets/bg_sanctuary.jpg" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-dark: #100e15;
+      --panel-bg: #26232d;
+      --panel-inner: #1b1922;
+      --border-outer: #0d0c11;
+      --border-steel: #585266;
+      --amber: #f3b63a;
+      --text-main: #f4efe6;
+      --text-dim: #a59eb2;
+      --mp-blue: #4ea8de;
+      --rose: #e06d85;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Title Screen Overlay */
+    .title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(rgba(14, 11, 20, 0.72), rgba(14, 11, 20, 0.92)),
+                  url("assets/bg_sanctuary.jpg") center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .title-screen.hidden { display: none; }
+    .title-logo-box {
+      background: rgba(24, 21, 32, 0.92);
+      border: 4px solid #0d0c11;
+      box-shadow: inset 0 0 0 2px var(--amber), 0 18px 50px rgba(0,0,0,0.8);
+      padding: 2rem 2.5rem;
+      border-radius: 8px;
+      max-width: 580px;
+      width: 100%;
+    }
+    .title-sub {
+      color: var(--amber);
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+    .title-main {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.65rem, 4.5vw, 2.35rem);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      letter-spacing: 0.06em;
+    }
+    .title-desc {
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      margin: 0 0 1.6rem;
+    }
+    .press-start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 2rem;
+      border: 3px solid #0d0c11;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 5px 0 #0d0c11;
+      background: linear-gradient(180deg, #f6c453 0%, #d4891e 100%);
+      color: #161310;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      border-radius: 6px;
+      cursor: pointer;
+      animation: pulseBtn 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .controls-hint {
+      margin-top: 1.1rem;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    /* Screen Flash Transition */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff4d2;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.18s ease;
+    }
+    .flash-overlay.active { opacity: 0.35; }
+
+    /* Top HUD */
+    .hud-top {
+      background: #181620;
+      border-bottom: 3px solid var(--border-outer);
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .hud-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      text-shadow: 2px 2px 0 #000;
+    }
+    .hud-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+    }
+    .hud-link {
+      color: var(--text-dim);
+      text-decoration: none;
+      border: 1px solid var(--border-steel);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      background: var(--panel-bg);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+    .hud-link:hover { color: var(--amber); border-color: var(--amber); }
+
+    /* Main 3-Column JRPG Tactics Layout */
+    .jrpg-frame {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.9rem 1rem;
+      display: grid;
+      grid-template-columns: 265px 1fr 270px;
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+    .panel {
+      background: var(--panel-bg);
+      border: 3px solid var(--border-outer);
+      box-shadow: inset 0 0 0 2px var(--border-steel), 0 8px 24px rgba(0,0,0,0.6);
+      border-radius: 6px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header {
+      background: var(--panel-inner);
+      border: 2px solid var(--border-steel);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.65rem;
+      text-align: center;
+    }
+
+    /* Left Column: Choice Cards */
+    .choice-list { display: grid; gap: 0.55rem; }
+    .choice-card {
+      background: var(--panel-inner);
+      border: 2px solid var(--border-steel);
+      border-radius: 4px;
+      padding: 0.5rem;
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      gap: 0.6rem;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .choice-card:hover { border-color: #9e93b3; transform: translateX(2px); }
+    .choice-card.selected {
+      border-color: var(--amber);
+      background: #2f281c;
+      box-shadow: inset 0 0 0 1px var(--amber);
+    }
+    .portrait-box {
+      width: 50px;
+      height: 50px;
+      background: #121017;
+      border: 2px solid var(--border-steel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+    .choice-card.selected .portrait-box { border-color: var(--amber); }
+    .portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .choice-name { font-size: 0.88rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .choice-sub { font-size: 0.74rem; color: var(--text-dim); margin-top: 0.18rem; }
+
+    /* Center Column: Isometric Pixel Stage + Dialogue Box */
+    .center-stage { display: flex; flex-direction: column; gap: 0.8rem; }
+    .canvas-wrap {
+      position: relative;
+      background: #16151f url("assets/bg_sanctuary.jpg") center/cover no-repeat;
+      border: 3px solid var(--border-outer);
+      box-shadow: inset 0 0 0 2px var(--border-steel);
+      border-radius: 6px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+    }
+    #iso-canvas {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      background: rgba(16, 14, 21, 0.88);
+      border: 2px solid var(--amber);
+      padding: 0.22rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--amber);
+    }
+    .dialogue-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--border-outer);
+      box-shadow: inset 0 0 0 2px var(--border-steel);
+      border-radius: 6px;
+      padding: 0.85rem 1.05rem;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .dialogue-speaker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 0.28rem;
+    }
+    .dialogue-text { font-size: 0.94rem; line-height: 1.65; color: var(--text-main); }
+    .dlg-caret {
+      display: inline-block;
+      color: var(--amber);
+      margin-left: 4px;
+      animation: blinkCaret 0.75s steps(2) infinite;
+    }
+    @keyframes blinkCaret { 50% { opacity: 0; } }
+
+    /* Right Column: Status & Inventory */
+    .stat-block {
+      background: var(--panel-inner);
+      border: 2px solid var(--border-steel);
+      padding: 0.6rem;
+      margin-bottom: 0.65rem;
+      border-radius: 4px;
+    }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 0.25rem; }
+    .bar-track { height: 9px; background: #0d0c11; border: 1px solid var(--border-steel); margin-bottom: 0.5rem; }
+    .bar-fill { height: 100%; transition: width 0.35s ease; }
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+    }
+    .inv-slot {
+      aspect-ratio: 1;
+      background: #121017;
+      border: 2px solid var(--border-steel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .inv-slot.filled { border-color: var(--amber); background: #2b2418; }
+    .trait-desc { font-size: 0.79rem; color: var(--text-dim); line-height: 1.55; margin: 0; }
+
+    /* Bottom Controller Action Bar */
+    .action-bar {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-rpg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.62rem 1.25rem;
+      border: 3px solid #0d0c11;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 #0d0c11;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #161310;
+      background: linear-gradient(180deg, #f6c453 0%, #d4891e 100%);
+      text-decoration: none;
+    }
+    .btn-rpg:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d0c11; }
+    .btn-rpg:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-rpg.secondary {
+      background: linear-gradient(180deg, #746d85 0%, #4b4658 100%);
+      color: #f4efe6;
+    }
+    .key-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #141219;
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Result Screen */
+    .result-view { display: none; max-width: 920px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    .result-view.active { display: block; }
+    .quest-card {
+      background: var(--panel-bg);
+      border: 3px solid var(--border-outer);
+      box-shadow: inset 0 0 0 2px var(--amber), 0 16px 40px rgba(0,0,0,0.65);
+      border-radius: 8px;
+      padding: 1.75rem;
+    }
+    .quest-banner {
+      display: inline-block;
+      background: var(--amber);
+      color: #141219;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.75rem;
+      border-radius: 3px;
+      margin-bottom: 0.6rem;
+    }
+    .quest-title { margin: 0 0 0.5rem; color: var(--amber); font-size: 1.55rem; }
+    .chronicle {
+      background: var(--panel-inner);
+      border: 2px solid var(--border-steel);
+      padding: 1.25rem;
+      line-height: 1.85;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+    .cta-quest {
+      background: #2b2418;
+      border: 2px solid var(--amber);
+      padding: 1.25rem;
+      border-radius: 6px;
+      margin-top: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .jrpg-frame { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Title Screen -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-logo-box">
+      <div class="title-sub">SELFUS × SUBCONSCIOUS TACTICS RPG</div>
+      <h1 class="title-main">前世的你，欠了誰一段感情？</h1>
+      <p class="title-desc">
+        走入這座燭火微亮的記憶基地，依序喚醒五段前世碎片。<br />
+        你的每一次選擇，都將揭開今生反覆出現的情感迴圈。
+      </p>
+      <button id="btn-press-start" class="press-start-btn" type="button">
+        <span>▶ PRESS START · 開始回溯</span>
+      </button>
+      <div class="controls-hint">支援滑鼠點擊，或使用鍵盤 ↑↓ 選擇、Enter 出發、Backspace 返回</div>
+    </div>
+  </div>
+
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <header class="hud-top">
+    <div class="hud-title">✦ 前世記憶回溯錄｜PIXEL TACTICS EDITION</div>
+    <div class="hud-meta">
+      <span id="hud-stage">STAGE 1 / 5 · 出生年代</span>
+      <button id="sfx-toggle" class="hud-link" type="button">音效：開</button>
+      <a class="hud-link" href="https://selfus.wordpress.com" target="_blank" rel="noopener">Selfus 官網</a>
+    </div>
+  </header>
+
+  <main id="game-view">
+    <div class="jrpg-frame">
+      <section class="panel">
+        <div class="panel-header" id="left-header">選擇記憶碎片</div>
+        <div class="choice-list" id="choice-list"></div>
+      </section>
+
+      <section class="center-stage">
+        <div class="canvas-wrap">
+          <canvas id="iso-canvas" width="320" height="200"></canvas>
+          <div class="stage-badge" id="stage-badge">ACT 01 · 出生年代</div>
+        </div>
+        <div class="dialogue-box">
+          <div>
+            <div class="dialogue-speaker" id="dlg-speaker">【引導精靈・時之守衛】</div>
+            <div class="dialogue-text"><span id="dlg-text"></span><span class="dlg-caret">▼</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">靈魂狀態與信物</div>
+        <div class="stat-block" style="display:flex; align-items:center; gap:0.65rem;">
+          <div class="portrait-box" style="width:54px; height:54px; flex-shrink:0;">
+            <img id="active-portrait" src="assets/char_tang.jpg" alt="角色頭像" />
+          </div>
+          <div style="min-width:0;">
+            <div id="active-char-name" style="font-size:0.86rem; font-weight:700; color:var(--amber);">盛唐長安</div>
+            <div id="active-char-sub" style="font-size:0.74rem; color:var(--text-dim);">朱雀大街・燈火未眠</div>
+          </div>
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-row"><span>執念同步率</span><span id="val-sync">20%</span></div>
+          <div class="bar-track"><div id="bar-sync" class="bar-fill" style="width:20%; background:var(--amber);"></div></div>
+          <div class="stat-row"><span>未竟深情值</span><span id="val-bond">65 / 100</span></div>
+          <div class="bar-track"><div id="bar-bond" class="bar-fill" style="width:65%; background:var(--rose);"></div></div>
+          <div class="stat-row"><span>防衛盔甲值</span><span id="val-guard">70 / 100</span></div>
+          <div class="bar-track"><div id="bar-guard" class="bar-fill" style="width:70%; background:var(--mp-blue);"></div></div>
+        </div>
+
+        <div class="stat-block">
+          <div style="font-size:0.76rem; color:var(--amber); font-weight:700;">已收集記憶欄位 (5)</div>
+          <div class="inventory-grid" id="inv-grid"></div>
+        </div>
+
+        <div class="stat-block" style="flex:1; margin-bottom:0;">
+          <div style="font-size:0.76rem; color:var(--amber); font-weight:700; margin-bottom:0.3rem;">當前選擇情報</div>
+          <p class="trait-desc" id="trait-desc"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="action-bar">
+      <button id="btn-back" class="btn-rpg secondary" type="button">
+        <span class="key-cap">B</span>
+        <span>返回上一幕</span>
+      </button>
+      <button id="btn-next" class="btn-rpg" type="button">
+        <span id="next-label">確認選擇，出發！</span>
+        <span class="key-cap">X</span>
+      </button>
+    </div>
+  </main>
+
+  <section id="result-view" class="result-view">
+    <div class="quest-card">
+      <span class="quest-banner">MISSION COMPLETE · 前世記憶已解鎖</span>
+      <h1 class="quest-title" id="res-title"></h1>
+      <p id="res-quote" style="color:var(--rose); font-weight:600; margin:0 0 1rem;"></p>
+
+      <div id="res-badges" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;"></div>
+      <div class="chronicle" id="res-story"></div>
+
+      <h3 style="color:var(--amber); margin-bottom:0.4rem;">今生感情模式解析</h3>
+      <p id="res-pattern" style="line-height:1.75; margin-top:0;"></p>
+      <ul id="res-qs" style="line-height:1.8; color:var(--text-dim);"></ul>
+
+      <div class="cta-quest">
+        <div style="font-weight:800; color:var(--amber); margin-bottom:0.35rem;">✦ 接取隱藏支線：潛意識催眠與關係探索</div>
+        <p style="margin:0; font-size:0.9rem; line-height:1.65;">
+          在遊戲裡我們可以讀檔重來，但現實中的感情迴圈需要回到潛意識源頭解鎖。加入官方 LINE 領取專屬探索引導，或前往 Selfus 官網了解更多。
+        </p>
+        <div style="margin-top:0.9rem; display:flex; flex-wrap:wrap; gap:0.75rem;">
+          <a class="btn-rpg" href="https://lin.ee/o7Mjj3o" target="_blank" rel="noopener">
+            <span>加入官方 LINE 預約探索</span>
+            <span class="key-cap">A</span>
+          </a>
+          <button id="btn-copy-rpg" class="btn-rpg secondary" type="button" onclick="copyQuestSummary()">
+            <span class="key-cap">C</span>
+            <span>複製測驗結果（貼至 LINE）</span>
+          </button>
+          <a class="btn-rpg secondary" href="https://selfus.wordpress.com" target="_blank" rel="noopener">
+            <span>前往 Selfus 官網</span>
+            <span class="key-cap">Y</span>
+          </a>
+          <button class="btn-rpg secondary" type="button" onclick="restartGame()">
+            <span class="key-cap">R</span>
+            <span>重新讀取存檔</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Crisp 16x16 inline SVG pixel-art icons for Stages 2-5
+    const PIXEL_SVGS = {
+      water: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="2" y="4" width="12" height="6" fill="#8d6e63"/><rect x="4" y="2" width="8" height="2" fill="#f3b63a"/><rect x="1" y="11" width="14" height="3" fill="#4ea8de"/><rect x="3" y="12" width="4" height="1" fill="#a8dadc"/></svg>`,
+      book: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="3" y="2" width="10" height="12" fill="#c9964e"/><rect x="4" y="3" width="8" height="10" fill="#f4efe6"/><rect x="5" y="5" width="6" height="1" fill="#585266"/><rect x="5" y="7" width="6" height="1" fill="#585266"/><rect x="5" y="9" width="4" height="1" fill="#e06d85"/></svg>`,
+      snow: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><polygon points="8,2 14,13 2,13" fill="#5c6b73"/><polygon points="8,2 11,7 5,7" fill="#f4efe6"/><rect x="2" y="3" width="1" height="1" fill="#98c1d9"/><rect x="13" y="5" width="1" height="1" fill="#98c1d9"/></svg>`,
+      stage: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="#1b1922"/><rect x="2" y="2" width="4" height="11" fill="#c94c5c"/><rect x="10" y="2" width="4" height="11" fill="#c94c5c"/><rect x="5" y="2" width="6" height="2" fill="#f3b63a"/></svg>`,
+      jade: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="5" y="2" width="6" height="12" fill="#43aa8b"/><rect x="4" y="4" width="8" height="8" fill="#43aa8b"/><rect x="7" y="6" width="2" height="2" fill="#1b1922"/><rect x="10" y="9" width="2" height="3" fill="#1b1922"/></svg>`,
+      letter: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="2" y="4" width="12" height="8" fill="#f4efe6"/><rect x="3" y="5" width="10" height="1" fill="#d8b467"/><rect x="7" y="7" width="2" height="2" fill="#d64550"/></svg>`,
+      watch: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="2" fill="#d4891e"/><rect x="4" y="3" width="8" height="10" fill="#f3b63a"/><rect x="5" y="4" width="6" height="8" fill="#f4efe6"/><rect x="8" y="5" width="1" height="3" fill="#141219"/><rect x="8" y="8" width="2" height="1" fill="#d64550"/></svg>`,
+      key: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="3" y="5" width="5" height="5" fill="#c87d4b"/><rect x="4" y="6" width="3" height="3" fill="#1b1922"/><rect x="8" y="7" width="6" height="2" fill="#c87d4b"/><rect x="12" y="9" width="2" height="2" fill="#c87d4b"/></svg>`,
+      child: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="3" y="4" width="10" height="4" fill="#e6a15c"/><rect x="7" y="2" width="2" height="12" fill="#8d6e63"/></svg>`,
+      traveler: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="3" y="3" width="10" height="10" fill="#4ea8de"/><rect x="4" y="4" width="8" height="8" fill="#1b1922"/><rect x="7" y="5" width="2" height="6" fill="#f3b63a"/><rect x="5" y="7" width="6" height="2" fill="#f4efe6"/></svg>`,
+      soul: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="5" y="3" width="6" height="10" fill="#f3b63a"/><rect x="8" y="4" width="4" height="8" fill="#1b1922"/></svg>`,
+      savior: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="3" fill="#f3b63a"/><rect x="6" y="6" width="4" height="8" fill="#f4efe6"/><rect x="5" y="12" width="6" height="2" fill="#c9964e"/></svg>`,
+      pier: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="10" fill="#98c1d9"/><rect x="4" y="10" width="8" height="2" fill="#98c1d9"/><rect x="6" y="4" width="4" height="1" fill="#98c1d9"/></svg>`,
+      bed: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="5" y="4" width="6" height="7" fill="#e06d85"/><rect x="6" y="5" width="4" height="5" fill="#f4efe6"/></svg>`,
+      fire: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="6" y="3" width="4" height="9" fill="#e76f51"/><rect x="5" y="6" width="6" height="6" fill="#e76f51"/><rect x="7" y="7" width="2" height="4" fill="#f3b63a"/></svg>`,
+      tree: `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges"><rect x="4" y="3" width="8" height="6" fill="#58b89b"/><rect x="7" y="9" width="2" height="5" fill="#8d6e63"/></svg>`
+    };
+
+    const PORTRAIT_BY_TYPE = {
+      guardian: "assets/char_tang.jpg",
+      drifter: "assets/char_republic.jpg",
+      silent: "assets/char_edo.jpg",
+      giver: "assets/char_victorian.jpg"
+    };
+
+    const STAGES = [
+      {
+        title: "出生年代",
+        speaker: "【引導精靈・時之守衛】",
+        prompt: "歡迎來到記憶基地。請選擇你的靈魂甦醒年代，按下 [X] 出發！",
+        options: [
+          { id: "tang", iconKey: null, name: "盛唐長安", sub: "朱雀大街・燈火未眠", type: "guardian", sync: 20, bond: 65, guard: 70, color: "#d97736",
+            desc: "繁華背後的孤獨守望者。越是熱鬧的夜晚，越習慣把責任往自己肩上扛。",
+            story: "那是大唐最繁華也最容易走散的年代。朱雀大街的燈火亮得像一場不肯醒的夢，你卻總在人群散盡後，才敢卸下防備。" },
+          { id: "republic", iconKey: null, name: "民國舊夢", sub: "十里洋場・煙雨迷濛", type: "drifter", sync: 20, bond: 50, guard: 80, color: "#5d8aa8",
+            desc: "動盪時代的旅人。學會了隨時收拾行囊，不敢對任何人許下太重的承諾。",
+            story: "那是民國初年，風聲裡夾著報紙油墨與潮濕的雨氣。人們嘴上談著自由，腳步卻被動盪的時局絆住，誰也不敢輕易許下一輩子。" },
+          { id: "edo", iconKey: null, name: "江戶京都", sub: "雪落古巷・無聲克制", type: "silent", sync: 20, bond: 75, guard: 65, color: "#89b0c7",
+            desc: "把滾燙心事藏進袖口的靈魂。相信只要不說出口，就不會失去。",
+            story: "那是江戶末期的京都，冬雪總來得很早。人們習慣用最平靜的語氣說著無關緊要的話，把最深的情感藏在克制的禮數裡。" },
+          { id: "victorian", iconKey: null, name: "霧都倫敦", sub: "鐘樓濃霧・體面與償還", type: "giver", sync: 20, bond: 80, guard: 55, color: "#c9a45c",
+            desc: "重責任與體面的大人。總覺得必須先照顧好別人，自己才配得上被愛。",
+            story: "那是維多利亞時代的倫敦，終年不散的霧氣替每個人藏住了秘密。你總覺得自己必須先成為可靠的大人，才有資格被愛。" }
+        ]
+      },
+      {
+        title: "居住環境",
+        speaker: "【空間觀測員・記憶地圖】",
+        prompt: "場景已鎖定！選擇你在那個年代長期居住的「基地據點」。",
+        options: [
+          { id: "water", iconKey: "water", name: "臨水木閣", sub: "夜裡聽見潮聲", type: "drifter", sync: 40, bond: 55, guard: 85, color: "#4e97b8",
+            desc: "門外就是渡口與船影，習慣看著別人出發，自己留在原地。",
+            story: "你住在一座臨水而建的木造閣樓裡。深夜潮水拍打木樁的聲音總在提醒你：沒有人會永遠停泊在同一個岸邊。" },
+          { id: "book", iconKey: "book", name: "深巷藥書鋪", sub: "紙墨與草藥香", type: "giver", sync: 40, bond: 85, guard: 50, color: "#c9964e",
+            desc: "替人療傷、替人寫信，卻從未替自己的心開過一帖藥。",
+            story: "你守著藏在深巷的舊書店與藥鋪，替無數人包紮傾聽，卻在門栓落下的瞬間，聽見自己內心空蕩的回音。" },
+          { id: "snow", iconKey: "snow", name: "雪山孤院", sub: "鐘聲與松風", type: "silent", sync: 40, bond: 70, guard: 75, color: "#98c1d9",
+            desc: "以為遠離塵囂就能免於受傷，直到那個人踏雪而來。",
+            story: "你棲身於終年飄雪的山巔孤院。那裡極靜，直到那個人踏雪而來，徹底打亂了你修煉多年的平靜。" },
+          { id: "stage", iconKey: "stage", name: "戲台後院", sub: "人聲鼎沸卻孤寂", type: "guardian", sync: 40, bond: 75, guard: 70, color: "#d65a6f",
+            desc: "台上唱盡悲歡離合，台下你最懂得如何扮演「我沒事」。",
+            story: "你住在戲台後院，白天總笑著替身邊的人打點退路；可每當卸下妝容、燈火熄滅，你卻比誰都害怕無枝可依。" }
+        ]
+      },
+      {
+        title: "隨身物品",
+        speaker: "【裝備欄・關鍵道具】",
+        prompt: "打開隨身裝備欄——哪一件信物一直陪你走到現在？",
+        options: [
+          { id: "jade", iconKey: "jade", name: "缺角青玉佩", sub: "另一半在別人手裡", type: "guardian", sync: 60, bond: 80, guard: 65, color: "#58b89b",
+            desc: "玉質溫潤，唯有缺口始終銳利，提醒著未圓滿的承諾。",
+            story: "你胸口貼身戴著一枚缺了一角的青玉佩。那個銳利的缺口始終在提醒你，還有一段承諾沒有兌現。" },
+          { id: "letter", iconKey: "letter", name: "未寄出的信", sub: "字跡被淚水暈開", type: "silent", sync: 60, bond: 85, guard: 60, color: "#d8b467",
+            desc: "所有想說的話都寫在紙上了，卻終究沒交到對方手裡。",
+            story: "你的袖袋裡折著一封始終沒寄出的信，那是你這輩子唯一一次對自己誠實，卻沒說出口的告白。" },
+          { id: "watch", iconKey: "watch", name: "停擺舊懷錶", sub: "時間停在某個午後", type: "drifter", sync: 60, bond: 60, guard: 90, color: "#8c86a8",
+            desc: "別人都在往前趕路，只有你的時間停在離別那天。",
+            story: "你隨身帶著一只指針停擺的舊懷錶。自從某個午後之後，你心裡的時間就再也沒有走動過。" },
+          { id: "key", iconKey: "key", name: "生鏽銅鑰匙", sub: "忘了能開哪扇門", type: "giver", sync: 60, bond: 90, guard: 45, color: "#c87d4b",
+            desc: "每次握緊它，心裡就會湧起「還欠著誰一個交代」的酸楚。",
+            story: "你的指尖總摩挲著一枚生鏽的銅鑰匙，彷彿只要還握著它，就還記得有人曾等過你。" }
+        ]
+      },
+      {
+        title: "最害怕失去的人",
+        speaker: "【羈絆對象・夥伴登場】",
+        prompt: "遠方的身影出現了！在那段前世裡，你最害怕失去的夥伴是誰？",
+        options: [
+          { id: "child", iconKey: "child", name: "青梅竹馬", sub: "笑著替你擋風雨", type: "giver", sync: 80, bond: 95, guard: 40, color: "#e6a15c",
+            desc: "你接住了他所有的體貼，直到失去才發現沒問過他累不累。",
+            story: "你最害怕失去的，是那個總笑著替你擋下風雨的人。你把他的溫柔當成了理所當然的退路。" },
+          { id: "traveler", iconKey: "traveler", name: "遠行旅人", sub: "注定走向遠方", type: "drifter", sync: 80, bond: 65, guard: 95, color: "#60a3bc",
+            desc: "你越想抓住他越像風，於是你學會先冷漠抽離。",
+            story: "你最害怕失去的，是一個注定走向遠方的旅人。你學會了先冷漠、先抽離，好讓離別看起來沒那麼狼狽。" },
+          { id: "soul", iconKey: "soul", name: "無緣知己", sub: "被世俗拆散", type: "silent", sync: 80, bond: 90, guard: 70, color: "#a288c9",
+            desc: "一個眼神就能讀懂彼此，卻偏偏沒有立場牽手。",
+            story: "你最害怕失去的，是被世俗與責任隔開的靈魂知己。越是懂得彼此，就越不敢越雷池一步。" },
+          { id: "savior", iconKey: "savior", name: "救命恩人", sub: "用餘生也還不清", type: "guardian", sync: 80, bond: 88, guard: 65, color: "#e06d85",
+            desc: "愛裡夾雜著沉重愧疚，讓你覺得自己配不上平靜的幸福。",
+            story: "你最害怕失去的，是把你從絕境拉出來的恩人。愛裡夾雜著「永遠還不清」的沉重愧疚。" }
+        ]
+      },
+      {
+        title: "最後一次告別",
+        speaker: "【最終章・離別之戰】",
+        prompt: "最後一幕！選擇你們最後一次告別的場景，準備解鎖前世判詞。",
+        options: [
+          { id: "pier", iconKey: "pier", name: "大雪碼頭", sub: "先轉身走得決絕", type: "drifter", sync: 100, bond: 70, guard: 100, color: "#6b9ac4",
+            desc: "寧願當先離開的壞人，也不願看著對方先轉身。",
+            story: "最後一次見面在大雪紛飛的碼頭。你狠下心先轉身，沒讓他看見你袖子裡早已緊握出汗的雙手。" },
+          { id: "bed", iconKey: "bed", name: "病榻前", sub: "千言萬語只剩保重", type: "silent", sync: 100, bond: 95, guard: 75, color: "#b5838d",
+            desc: "在生死面前，把所有不捨與告白都吞回了肚子裡。",
+            story: "最後一次告別是在昏黃的病榻前。你握著逐漸失去溫度的手，只輕聲說了一句：「你放心，我會照顧好自己。」" },
+          { id: "fire", iconKey: "fire", name: "突發變故", sub: "來不及見最後一面", type: "giver", sync: 100, bond: 100, guard: 50, color: "#e76f51",
+            desc: "以為明天還會再見，卻再也沒有下一次。",
+            story: "你們甚至沒來得及好好告別。一場突如其來的變故，讓那句留到明天的「謝謝與對不起」成了橫跨幾世的遺憾。" },
+          { id: "tree", iconKey: "tree", name: "老樹下", sub: "等了一夜只見信物", type: "guardian", sync: 100, bond: 92, guard: 80, color: "#7fb069",
+            desc: "守住了約定，卻從此把「等待」刻進了骨子裡。",
+            story: "你在約定好的老樹下站了一整夜，天亮時只在石階上看見他悄悄留下的信物。原來他來過，卻選擇不辭而別。" }
+        ]
+      }
+    ];
+
+    const ARCHETYPES = {
+      giver: {
+        title: "LV.99 償還型深情者",
+        quote: "「我總想先給出全部的體貼，好確定自己不是那個欠你的人。」",
+        desc: "在今生的隊伍裡，你總是擔任補師與支援角——最早察覺伴侶情緒、最願意委屈自己成全大局。試著把還債的心態放下，你不需要先證明自己很有用，才值得被愛。",
+        qs: ["你是不是常為了怕對方失望，而答應連自己都覺得勉強的事？", "如果什麼技能都不放、只是安靜待在原地，你相信隊友依然會愛你嗎？"]
+      },
+      guardian: {
+        title: "LV.99 守望型騎士",
+        quote: "「只要我還站在這裡，就算你轉身走了，也還有一盞燈留給你。」",
+        desc: "你在關係裡是堅實的坦克與避風港，對承諾格外看重，卻總把自己的 HP 放在最後。真正的守護不是一個人撐起全場，而是讓對方也能替你分擔重量。",
+        qs: ["上一次你坦白對另一個人說「我其實沒血了、需要你陪我」是什麼時候？", "你現在守著的執念，是因為還愛著，還是捨不得當年的約定？"]
+      },
+      drifter: {
+        title: "LV.99 迴避型刺客",
+        quote: "「如果注定要失去，那我寧願在還來得及抽身的時候，先說再見。」",
+        desc: "你的閃避率極高——渴望親密，卻在靠得太近時本能地想退回安全距離。試著分辨「現在的伴侶」與「過去的離別陰影」，只有停留，愛才有機會真正發生。",
+        qs: ["每當有人想靠近你時，突然升起想逃跑的衝動，是在保護你遠離誰？", "如果這次不會再有突如其來的分離，你敢不敢不留退路地愛一次？"]
+      },
+      silent: {
+        title: "LV.99 克制型術士",
+        quote: "「最重的話我都沒有說出口，因為怕說破了，連現在的距離都保不住。」",
+        desc: "你的內心戲極其豐沛，外表卻顯得冷靜疏離。常期待對方不用說就懂你的心意，卻容易讓伴侶誤以為你沒那麼在乎。練習把心裡的聲音借給語言。",
+        qs: ["此刻心裡是不是還有一句一直沒說出口的話？", "你的體面與克制，究竟是在體諒對方，還是保護自己不被拒絕？"]
+      }
+    };
+
+    let stageIdx = 0;
+    let selectedOptIdx = 0;
+    const picks = new Array(STAGES.length).fill(null);
+    let sfxEnabled = true;
+    let audioCtx = null;
+    let typeTimer = null;
+
+    function playBlip(freq = 520, dur = 0.05) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function playConfirmFanfare() {
+      playBlip(523, 0.07);
+      setTimeout(() => playBlip(659, 0.07), 65);
+      setTimeout(() => playBlip(784, 0.1), 130);
+    }
+
+    function triggerFlash() {
+      const f = document.getElementById("flash-overlay");
+      f.classList.add("active");
+      setTimeout(() => f.classList.remove("active"), 160);
+    }
+
+    function typeDialogue(text) {
+      if (typeTimer) clearInterval(typeTimer);
+      const el = document.getElementById("dlg-text");
+      el.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        if (i < text.length) {
+          el.textContent += text[i];
+          if (i % 3 === 0) playBlip(420 + (i % 5) * 30, 0.02);
+          i++;
+        } else {
+          clearInterval(typeTimer);
+        }
+      }, 24);
+    }
+
+    document.getElementById("sfx-toggle").addEventListener("click", (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = sfxEnabled ? "音效：開" : "音效：關";
+    });
+
+    document.getElementById("btn-press-start").addEventListener("click", () => {
+      playConfirmFanfare();
+      triggerFlash();
+      document.getElementById("title-screen").classList.add("hidden");
+      renderStage(true);
+    });
+
+    // Isometric Pixel Stage Overlay
+    let tickCount = 0;
+    function drawIsometricScene() {
+      const canvas = document.getElementById("iso-canvas");
+      const ctx = canvas.getContext("2d");
+      const curStage = STAGES[stageIdx];
+      const curOpt = curStage.options[selectedOptIdx];
+
+      ctx.clearRect(0, 0, 320, 200);
+
+      for (let i = 0; i < 18; i++) {
+        const px = (i * 41 + tickCount * (curOpt.id === "republic" ? 1.8 : 0.35)) % 320;
+        const py = (i * 29 + tickCount * 0.45) % 185;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(120, 200, 255, 0.45)" : "rgba(255, 225, 165, 0.4)";
+        ctx.fillRect(Math.floor(px), Math.floor(py), 2, curOpt.id === "republic" ? 4 : 2);
+      }
+
+      const spots = [
+        { x: 112, y: 108 },
+        { x: 162, y: 78 },
+        { x: 166, y: 142 },
+        { x: 222, y: 116 }
+      ];
+
+      spots.forEach((sp, idx) => {
+        const isSel = idx === selectedOptIdx;
+        const bob = isSel ? Math.round(Math.sin(tickCount * 0.14) * 2) : 0;
+
+        // Aura ring
+        if (isSel) {
+          ctx.strokeStyle = "rgba(243, 182, 58, 0.65)";
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y + 10, 11, 5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.fillRect(sp.x - 7, sp.y + 8, 14, 4);
+
+        // Detailed pixel sprite silhouette
+        const optColor = curStage.options[idx].color;
+        ctx.fillStyle = isSel ? optColor : "rgba(120, 112, 142, 0.78)";
+        ctx.fillRect(sp.x - 5, sp.y - 6 + bob, 10, 13);
+        // Sash / trim
+        ctx.fillStyle = isSel ? "#f3b63a" : "#4b4658";
+        ctx.fillRect(sp.x - 5, sp.y + bob, 10, 2);
+        // Head
+        ctx.fillStyle = "#f4d4b8";
+        ctx.fillRect(sp.x - 4, sp.y - 13 + bob, 8, 7);
+        // Hair/cap
+        ctx.fillStyle = isSel ? "#221d2a" : "#3a3447";
+        ctx.fillRect(sp.x - 5, sp.y - 16 + bob, 10, 4);
+
+        if (isSel) {
+          ctx.strokeStyle = "#f3b63a";
+          ctx.lineWidth = 2;
+          const bx = sp.x - 14, by = sp.y - 22 + bob, bw = 28, bh = 34;
+          ctx.beginPath(); ctx.moveTo(bx, by + 6); ctx.lineTo(bx, by); ctx.lineTo(bx + 6, by); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx + bw - 6, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx, by + bh - 6); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + 6, by + bh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx + bw - 6, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - 6); ctx.stroke();
+
+          ctx.fillStyle = "#f3b63a";
+          ctx.fillRect(bx + bw + 3, by + 11, 11, 11);
+          ctx.fillStyle = "#141219";
+          ctx.font = "bold 8px sans-serif";
+          ctx.fillText("A", bx + bw + 5, by + 19);
+        }
+      });
+
+      tickCount++;
+      requestAnimationFrame(drawIsometricScene);
+    }
+
+    function renderStage(animateText = false) {
+      const stage = STAGES[stageIdx];
+      const currentOpt = stage.options[selectedOptIdx];
+
+      document.getElementById("hud-stage").textContent = `STAGE ${stageIdx + 1} / 5 · ${stage.title}`;
+      document.getElementById("stage-badge").textContent = `ACT 0${stageIdx + 1} · ${stage.title}`;
+      document.getElementById("dlg-speaker").textContent = stage.speaker;
+      if (animateText) {
+        typeDialogue(stage.prompt);
+      } else {
+        document.getElementById("dlg-text").textContent = stage.prompt;
+      }
+
+      const listEl = document.getElementById("choice-list");
+      listEl.innerHTML = "";
+      stage.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `choice-card ${idx === selectedOptIdx ? "selected" : ""}`;
+        const thumbHtml = stageIdx === 0
+          ? `<img src="${PORTRAIT_BY_TYPE[opt.type]}" alt="${opt.name}" />`
+          : PIXEL_SVGS[opt.iconKey];
+        btn.innerHTML = `
+          <div class="portrait-box">${thumbHtml}</div>
+          <div>
+            <div class="choice-name">${opt.name}</div>
+            <div class="choice-sub">${opt.sub}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          selectedOptIdx = idx;
+          playBlip(620, 0.04);
+          renderStage(false);
+        };
+        listEl.appendChild(btn);
+      });
+
+      const activePortraitSrc = stageIdx === 0
+        ? PORTRAIT_BY_TYPE[currentOpt.type]
+        : PORTRAIT_BY_TYPE[(picks[0] || currentOpt).type];
+      document.getElementById("active-portrait").src = activePortraitSrc;
+      document.getElementById("active-char-name").textContent = currentOpt.name;
+      document.getElementById("active-char-sub").textContent = currentOpt.sub;
+
+      document.getElementById("val-sync").textContent = `${currentOpt.sync}%`;
+      document.getElementById("bar-sync").style.width = `${currentOpt.sync}%`;
+      document.getElementById("val-bond").textContent = `${currentOpt.bond} / 100`;
+      document.getElementById("bar-bond").style.width = `${currentOpt.bond}%`;
+      document.getElementById("val-guard").textContent = `${currentOpt.guard} / 100`;
+      document.getElementById("bar-guard").style.width = `${currentOpt.guard}%`;
+      document.getElementById("trait-desc").textContent = currentOpt.desc;
+
+      const invEl = document.getElementById("inv-grid");
+      invEl.innerHTML = STAGES.map((_, i) => {
+        const p = i === stageIdx ? currentOpt : picks[i];
+        if (!p) return `<div class="inv-slot">·</div>`;
+        const iconHtml = i === 0
+          ? `<img src="${PORTRAIT_BY_TYPE[p.type]}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;" />`
+          : PIXEL_SVGS[p.iconKey];
+        return `<div class="inv-slot filled" title="${p.name}">${iconHtml}</div>`;
+      }).join("");
+
+      document.getElementById("btn-back").disabled = stageIdx === 0;
+      document.getElementById("next-label").textContent = stageIdx === STAGES.length - 1 ? "喚醒前世結局！" : "確認選擇，出發！";
+    }
+
+    function goNext() {
+      picks[stageIdx] = STAGES[stageIdx].options[selectedOptIdx];
+      playConfirmFanfare();
+      triggerFlash();
+      if (stageIdx < STAGES.length - 1) {
+        stageIdx++;
+        selectedOptIdx = 0;
+        renderStage(true);
+      } else {
+        showResult();
+      }
+    }
+
+    function goBack() {
+      if (stageIdx > 0) {
+        stageIdx--;
+        selectedOptIdx = 0;
+        playBlip(360, 0.06);
+        renderStage(true);
+      }
+    }
+
+    document.getElementById("btn-back").addEventListener("click", goBack);
+    document.getElementById("btn-next").addEventListener("click", goNext);
+
+    // Keyboard / Gamepad-like Controls
+    window.addEventListener("keydown", (e) => {
+      if (!document.getElementById("title-screen").classList.contains("hidden")) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          document.getElementById("btn-press-start").click();
+        }
+        return;
+      }
+      if (document.getElementById("result-view").classList.contains("active")) return;
+
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        selectedOptIdx = (selectedOptIdx + 1) % 4;
+        playBlip(580, 0.04);
+        renderStage(false);
+      } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        selectedOptIdx = (selectedOptIdx + 3) % 4;
+        playBlip(580, 0.04);
+        renderStage(false);
+      } else if (e.key === "Enter" || e.key === "x" || e.key === "X") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "Backspace" || e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        goBack();
+      }
+    });
+
+    function showResult() {
+      document.getElementById("game-view").style.display = "none";
+      const score = { giver: 0, guardian: 0, drifter: 0, silent: 0 };
+      picks.forEach((p, i) => { score[p.type] += i >= 3 ? 1.5 : 1; });
+      const top = Object.entries(score).sort((a, b) => b[1] - a[1])[0][0];
+      const arc = ARCHETYPES[top];
+
+      document.getElementById("res-title").textContent = `前世稱號解鎖：${arc.title}`;
+      document.getElementById("res-quote").textContent = arc.quote;
+      document.getElementById("res-badges").innerHTML = picks.map((p) =>
+        `<span style="background:var(--panel-inner); border:1px solid var(--amber); padding:0.25rem 0.65rem; border-radius:4px; font-size:0.8rem; color:var(--amber);">✦ ${p.name}</span>`
+      ).join("");
+      document.getElementById("res-story").innerHTML = picks.map((p) => `<p style="margin:0 0 0.7rem">${p.story}</p>`).join("");
+      document.getElementById("res-pattern").textContent = arc.desc;
+      document.getElementById("res-qs").innerHTML = arc.qs.map((q) => `<li>${q}</li>`).join("");
+      window._rpgSummaryText = [
+        "【前世的你，欠了誰一段感情？】",
+        `前世稱號：${arc.title}`,
+        `記憶碎片：${picks.map((p) => p.name).join(" · ")}`,
+        arc.quote
+      ].join("\n");
+      document.getElementById("result-view").classList.add("active");
+    }
+
+    async function copyQuestSummary() {
+      const btn = document.getElementById("btn-copy-rpg");
+      const text = window._rpgSummaryText || "";
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.querySelectorAll("span")[1].textContent = "已複製！可貼至官方 LINE ✦";
+        setTimeout(() => {
+          btn.querySelectorAll("span")[1].textContent = "複製測驗結果（貼至 LINE）";
+        }, 2400);
+      } catch {
+        btn.querySelectorAll("span")[1].textContent = "請手動複製上方文字";
+      }
+    }
+
+    function restartGame() {
+      stageIdx = 0;
+      selectedOptIdx = 0;
+      picks.fill(null);
+      document.getElementById("result-view").classList.remove("active");
+      document.getElementById("game-view").style.display = "block";
+      renderStage(true);
+    }
+
+    renderStage(false);
+    drawIsometricScene();
+  </script>
+</body>
+</html>
